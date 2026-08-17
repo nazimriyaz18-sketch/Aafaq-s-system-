@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="theme-color" content="#060912">
+<title>AAFΛQ SYSTEM</title>
+<style>
+:root{
+ --bg:#050711;--panel:#0b1020;--panel2:#10172a;--line:#202c45;
+ --text:#f2f6ff;--muted:#7f8ba5;--cyan:#58e6ff;--violet:#8d6bff;
+ --gold:#ffd76a;--danger:#ff5577;--green:#58e6a6;
+}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -5%,#1b2340 0,#070a13 34%,#03050a 100%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+button{font:inherit}.app{max-width:760px;margin:auto;padding:18px 15px 100px}
+header{display:flex;justify-content:space-between;align-items:center}.eyebrow{font-size:10px;letter-spacing:3px;color:var(--cyan)}
+h1{font-size:29px;letter-spacing:3px;margin:4px 0 0}h2{font-size:20px}.muted{color:var(--muted)}
+.card{background:linear-gradient(145deg,#0d1423ee,#080d17ee);border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:14px;box-shadow:0 15px 45px #0007}
+.rank{font-weight:900;color:#c5b7ff;border:1px solid #806bff77;border-radius:12px;padding:8px 11px}
+.hero{overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:220px;height:220px;right:-100px;bottom:-120px;background:#805cff33;filter:blur(45px)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.level{font-size:48px;font-weight:950}.xp{font-weight:900;color:var(--cyan)}
+.bar{height:9px;background:#202a3d;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:.5s}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:#070c15;border:1px solid #19243a;border-radius:14px;padding:11px}.stat small{color:var(--muted);letter-spacing:1px}.stat b{display:block;font-size:21px;margin-top:3px}
+.btn{border:0;border-radius:12px;padding:11px 14px;background:linear-gradient(135deg,#7657ff,#5a8cff);color:#fff;font-weight:850}.btn.alt{background:#182237;border:1px solid #2b3a55}.btn.danger{background:#451525;border:1px solid #7d2946}
+.quest{padding:14px 0;border-bottom:1px solid #19243a}.quest:last-child{border:0}.qrow{display:flex;gap:11px}.check{appearance:none;width:22px;height:22px;border:2px solid #43516b;border-radius:7px;margin-top:2px;flex:none}.check:checked{background:var(--cyan);border-color:var(--cyan)}.check:checked:after{content:"✓";display:block;text-align:center;color:#031018;font-weight:950}.qmain{flex:1}.qtitle{font-weight:850}.tag{font-size:10px;color:#98a6bf;letter-spacing:1px}.rewardxp{color:var(--cyan);font-weight:900;font-size:12px}
+.pill{display:inline-block;padding:5px 9px;border-radius:99px;background:#172137;color:#bdc9df;font-size:11px;margin:3px}.boss{border-color:#60243c;background:linear-gradient(145deg,#170d18,#090e17)}.boss b{color:#ff6a91}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:4px;padding:9px 7px calc(9px + env(safe-area-inset-bottom));background:#060910ed;backdrop-filter:blur(18px);border-top:1px solid #172238}.tabs button{flex:1;max-width:180px;border:0;border-radius:11px;background:transparent;color:#7f8ca5;padding:10px 5px}.tabs button.active{background:#151f32;color:#fff}
+.screen{display:none}.screen.show{display:block}.reward{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #19243a}.reward:last-child{border:0}
+.toast{position:fixed;left:50%;bottom:75px;transform:translateX(-50%);z-index:10;background:#111b2b;border:1px solid #344663;padding:11px 15px;border-radius:12px;display:none;white-space:nowrap}.modal{display:none;position:fixed;inset:0;z-index:9;background:#000c;place-items:center;padding:20px}.modal.show{display:grid}.modalbox{width:min(420px,100%);text-align:center;background:#0d1523;border:1px solid #405473;border-radius:22px;padding:25px}.big{font-size:44px;font-weight:950}
+@media(max-width:430px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div><div class="eyebrow">SYSTEM // AWAKENED</div><h1>AAFΛQ</h1></div>
+ <div class="rank" id="rank">E-RANK</div>
+</header>
+
+<section class="screen show" id="home">
+ <div class="card hero">
+  <div class="muted">CURRENT LEVEL</div>
+  <div class="row"><div class="level" id="level">1</div><div style="text-align:right"><div class="xp" id="xp">0 XP</div><div class="muted" id="req">/ 500 XP</div></div></div>
+  <div class="bar"><div class="fill" id="xpbar"></div></div>
+  <div class="muted" id="systemText">The System awaits your command.</div>
+ </div>
+
+ <div class="grid card" id="stats"></div>
+
+ <div class="card">
+  <div class="row"><h2 style="margin:0">⚔️ Daily Missions</h2><button class="btn alt" onclick="reroll()">Reroll</button></div>
+  <div class="muted" style="margin:5px 0 2px">Difficulty adapts to your performance.</div>
+  <div id="missions"></div>
+ </div>
+
+ <div class="card boss">
+  <div class="row"><h2 style="margin:0">👹 Weekly Boss</h2><b>ELITE</b></div>
+  <div id="boss"></div>
+ </div>
+</section>
+
+<section class="screen" id="profile">
+ <div class="card"><div class="eyebrow">HUNTER PROFILE</div><h2>AAFΛQ</h2><p class="muted">Awakened Hunter • Self-Development RPG</p><div id="profileStats"></div></div>
+ <div class="card"><h2>🏆 Achievements</h2><div id="achievements"></div></div>
+</section>
+
+<section class="screen" id="rewards">
+ <div class="card"><h2>🎁 Reward Vault</h2><p class="muted">Choose healthy real-life rewards when you unlock them.</p><div id="rewards"></div></div>
+ <div class="card"><h2>🔥 Streak</h2><div class="big" id="streakBig">0</div><div class="muted">consecutive daily clears</div></div>
+</section>
+</div>
+
+<nav class="tabs">
+ <button class="active" onclick="go('home',this)">⌂ Home</button>
+ <button onclick="go('profile',this)">♙ Profile</button>
+ <button onclick="go('rewards',this)">♜ Rewards</button>
+</nav>
+
+<div class="modal" id="levelModal"><div class="modalbox"><div class="eyebrow">SYSTEM NOTIFICATION</div><h1>LEVEL UP</h1><div class="big" id="newRank">D-RANK</div><p>Your stats have increased.</p><button class="btn" onclick="closeModal()">Continue</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const QUESTS=[
+["Deep Work","INT","Complete 3 × 25-minute focused study rounds",190],
+["Training","STR","25 minutes of workout or brisk outdoor walking",150],
+["Shadow Discipline","WILL","Complete the day without porn",260],
+["Digital Detox","DISC","2 hours without social-media apps",180],
+["Cleanse","VIT","Shower + teeth + room reset",110],
+["Mobility","VIT","15 minutes of stretching / mobility",100],
+["Delayed Task","DISC","Finish one task you've been postponing",190],
+["Mind Control","WILL","Pause 10 seconds before reacting when angry",150],
+["Study Push","INT","60 minutes total focused study",210],
+["Phone Lock","DISC","Phone away during one meal + one study block",140],
+["Body Check","STR","30 minutes of physical activity",180],
+["Early Shutdown","VIT","Sleep at your chosen target time",170]
+];
+
+const BOSSES=[
+["IRON WILL","Clear 5 missions in one day",650],
+["SHADOW BREAKER","Maintain a 7-day self-control streak",1000],
+["AWAKENING","Complete 5 study sessions + 3 workouts this week",900]
+];
+
+const today=()=>new Date().toISOString().slice(0,10);
+let state=JSON.parse(localStorage.getItem("AAFΛQ_SYSTEM")||"null")||{
+ level:1,xp:0,streak:0,rerolls:2,day:"",done:{},quests:[],
+ stats:{STR:0,INT:0,WILL:0,VIT:0,DISC:0},ach:{}
+};
+
+function requirement(){return 500+(state.level-1)*140}
+function rank(){
+ if(state.level>=30)return"NATIONAL LEVEL";
+ if(state.level>=20)return"S-RANK";
+ if(state.level>=12)return"A-RANK";
+ if(state.level>=8)return"B-RANK";
+ if(state.level>=5)return"C-RANK";
+ if(state.level>=3)return"D-RANK";
+ return"E-RANK";
+}
+function difficulty(){
+ return Math.min(4,Math.floor((state.level-1)/4));
+}
+function save(){localStorage.setItem("AAFΛQ_SYSTEM",JSON.stringify(state))}
+function generate(){
+ const d=difficulty();
+ state.quests=[...QUESTS].sort(()=>Math.random()-.5).slice(0,6)
+ .map(q=>({name:q[0],stat:q[1],desc:q[2],xp:q[3]+d*25}));
+ state.done={};state.day=today();save();
+}
+function toast(t){
+ const e=document.getElementById("toast");e.textContent=t;e.style.display="block";
+ clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.display="none",1800);
+}
+function complete(i){
+ if(state.done[i])return;
+ const q=state.quests[i];state.done[i]=true;state.xp+=q.xp;state.stats[q.stat]++;
+ let leveled=false;
+ while(state.xp>=requirement()){state.xp-=requirement();state.level++;leveled=true}
+ if(Object.keys(state.done).length===state.quests.length){
+   state.streak++;state.ach.daily=true;toast("🔥 DAILY CLEAR • STREAK "+state.streak);
+ }else toast("MISSION CLEARED • +"+q.xp+" XP");
+ save();render();
+ if(leveled){document.getElementById("newRank").textContent=rank();document.getElementById("levelModal").classList.add("show")}
+}
+function reroll(){
+ if(state.rerolls<=0){toast("No rerolls remaining today.");return}
+ state.rerolls--;generate();toast("SYSTEM: New missions generated.");render();
+}
+function closeModal(){document.getElementById("levelModal").classList.remove("show")}
+function go(id,btn){
+ document.querySelectorAll(".screen").forEach(x=>x.classList.remove("show"));
+ document.getElementById(id).classList.add("show");
+ document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");render();
+}
+function render(){
+ document.getElementById("rank").textContent=rank();
+ document.getElementById("level").textContent=state.level;
+ document.getElementById("xp").textContent=state.xp+" XP";
+ document.getElementById("req").textContent="/ "+requirement()+" XP";
+ document.getElementById("xpbar").style.width=Math.min(100,state.xp/requirement()*100)+"%";
+ document.getElementById("streakBig").textContent=state.streak;
+ const statLabels=[["STR","Strength"],["INT","Intelligence"],["WILL","Willpower"],["VIT","Vitality"],["DISC","Discipline"],["STREAK","Streak"]];
+ document.getElementById("stats").innerHTML=statLabels.map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[0]=="STREAK"?state.streak:state.stats[x[0]]}</b></div>`).join("");
+ document.getElementById("systemText").textContent=
+ state.level>=20?"SYSTEM ALERT: You have entered an extreme progression tier.":
+ state.level>=12?"The System recognizes your growth. Difficulty increased.":
+ "Complete missions to awaken your potential.";
+
+ document.getElementById("missions").innerHTML=state.quests.map((q,i)=>`
+ <div class="quest"><div class="qrow">
+ <input class="check" type="checkbox" ${state.done[i]?"checked disabled":""} onchange="complete(${i})">
+ <div class="qmain"><div class="qtitle">${q.name}</div><div class="muted">${q.desc}</div><div class="tag">${q.stat}</div></div>
+ <div class="rewardxp">+${q.xp}</div></div></div>`).join("");
+
+ const b=BOSSES[new Date().getDay()%BOSSES.length];
+ document.getElementById("boss").innerHTML=`<h3>${b[0]}</h3><p>${b[1]}</p><span class="pill">+${b[2]} XP</span>`;
+
+ document.getElementById("profileStats").innerHTML=Object.entries(state.stats).map(([k,v])=>`<p><b>${k}</b> <span class="muted">— ${v} missions completed</span></p>`).join("");
+
+ const achievements=[
+  ["AWAKENED","Reach level 3",state.level>=3],
+  ["DISCIPLINE HUNTER","Reach level 8",state.level>=8],
+  ["SHADOW MONARCH","Reach level 12",state.level>=12],
+  ["SYSTEM BREAKER","Reach level 20",state.level>=20],
+  ["DAILY CLEAR","Complete every daily mission",!!state.ach.daily]
+ ];
+ document.getElementById("achievements").innerHTML=achievements.map(a=>`<span class="pill" style="opacity:${a[2]?1:.35}">${a[2]?"✓ ":"🔒 "}${a[0]}</span>`).join("");
+
+ const rewards=[["ANIME / MOVIE","Reach level 3",3],["1 HOUR GAMING","Reach level 5",5],["FAVOURITE MEAL","Reach level 8",8],["BIG PERSONAL REWARD","Reach level 12",12]];
+ document.getElementById("rewards").innerHTML=rewards.map(r=>`<div class="reward"><div><b>${r[0]}</b><div class="muted">${r[1]}</div></div><span class="pill">${state.level>=r[2]?"UNLOCKED":"LOCKED"}</span></div>`).join("");
+ save();
+}
+if(state.day!==today()||!state.quests.length){state.rerolls=2;generate()}render();
+</script>
+</body>
+</html>
